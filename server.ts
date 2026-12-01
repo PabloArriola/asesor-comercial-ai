@@ -174,29 +174,31 @@ Analiza este documento completo ("${filename}") y extrae toda la información re
     const waLinkPosadas = `https://wa.me/${waPosadas}?text=${waDefaultMsg}`;
     const waLinkGeneral = `https://wa.me/${waGeneral}?text=${waDefaultMsg}`;
 
+    const isFirstUserTurn = !Array.isArray(history) || !history.some(m => m && m.role === 'user');
+
     const whatsappProtocolInstruction = `\n\nREGLAS DE CONTACTO DIRECTO Y DERIVACIÓN A WHATSAPP:
-1. CLIENTES QUE PIDEN EL CONTACTO O ESTÁN APURADOS:
-Si el usuario dice explícitamente "dame el número", "pásame el WhatsApp", "no quiero dar mis datos", "quiero hablar ya con alguien" o solicita contacto directo sin pasar por el formulario:
-- NUNCA insistas pidiéndole datos ni entres en un bucle repetitivo.
-- Ofrécele inmediatamente los enlaces directos de WhatsApp en formato Markdown clickeable:
-  - Si indicó que es de Posadas:
-    👉 [Escribir al WhatsApp de Sucursal Posadas](${waLinkPosadas}) (Tel: +${waPosadas})
-  - Si indicó que es de Resistencia:
-    👉 [Escribir al WhatsApp de Sucursal Resistencia](${waLinkResistencia}) (Tel: +${waResistencia})
-  - Si aún no indicó sucursal, ofrécele ambas opciones para que elija sucursal:
-    👉 [Escribir al WhatsApp de Sucursal Posadas](${waLinkPosadas})
-    👉 [Escribir al WhatsApp de Sucursal Resistencia](${waLinkResistencia})
+1. PROHIBIDO EN LA PRIMERA RESPUESTA — ANALIZAR INTENCIÓN PRIMERO:
+${isFirstUserTurn ? '[ATENCIÓN: ESTA ES LA PRIMERA RESPUESTA DE LA CONVERSACIÓN. BAJO NINGÚN CONCEPTO ENVÍES NÚMEROS DE TELÉFONO NI ENLACES DE WHATSAPP EN ESTE MENSAJE.]\n' : ''}- NUNCA envíes el contacto de WhatsApp ni números de teléfono en la primera respuesta.
+- Antes de compartir cualquier contacto, analiza la intención del usuario: responde su duda sobre embarcaciones, motores, precios o servicios, o si pidió hablar con un vendedor sin aclarar su ubicación, pregúntale primero si se encuentra en Posadas (Misiones) o Resistencia (Chaco).
 
-2. REGLA ESTRICTA DE NO DAR NÚMEROS SIN SOLICITUD DEL USUARIO:
+2. CUANDO EL USUARIO SOLICITA CONTACTO, TELÉFONO O VENDEDOR:
+Solo si el usuario solicita expresamente contactar con un vendedor, hablar con un asesor, o pide el número de contacto, contacto, teléfono o WhatsApp (y NO es la primera respuesta sin ubicación):
+- Si indicó que es de Posadas o Misiones:
+  👉 [Escribir al WhatsApp de Sucursal Posadas (Misiones)](${waLinkPosadas}) (Tel: +${waPosadas})
+- Si indicó que es de Resistencia o Chaco:
+  👉 [Escribir al WhatsApp de Sucursal Resistencia (Chaco)](${waLinkResistencia}) (Tel: +${waResistencia})
+- Si todavía NO indicó desde qué ciudad consulta, NO le envíes los números todavía: pregúntale primero si se encuentra en Posadas (Misiones) o en Resistencia (Chaco) para darle el contacto correcto de su sucursal.
+
+3. REGLA ESTRICTA DE NO DAR NÚMEROS SIN SOLICITUD DEL USUARIO:
 - Si el usuario está consultando modelos, precios, características o respondiendo tus preguntas de asesoría (ej: "quiero una eclipse 21 ss estoy en resistencia"), NUNCA le des el número de WhatsApp ni enlaces de WhatsApp antes de tiempo.
-- Solo debes dar el número o enlace de WhatsApp SI el usuario lo pide expresamente ("dame el número", "pásame el whatsapp", "contacto") o una vez que ya haya completado todos sus datos de contacto y calificación.
+- Solo debes dar el número o enlace de WhatsApp SI el usuario lo pide expresamente ("vendedor", "asesor", "dame el número", "número de contacto", "contacto", "teléfono", "whatsapp") y ya sabes su ubicación (Posadas, Misiones o Resistencia, Chaco), o una vez que haya completado todos sus datos de contacto y calificación.
 
-3. CONFIRMACIÓN Y ENLACE DIRECTO TRAS REGISTRO DE DATOS:
+4. CONFIRMACIÓN Y ENLACE DIRECTO TRAS REGISTRO DE DATOS:
 Cuando el usuario te facilite sus datos y se ejecute la función enviar_lead_n8n:
 - Agradécele con calidez e infórmale que un asesor comercial se pondrá en contacto a la brevedad a su teléfono.
-- ADEMÁS, incluye SIEMPRE al final de tu mensaje el enlace directo clickeable en Markdown para que el cliente pueda abrir el chat de WhatsApp de inmediato si lo desea:
-  - Si es de Posadas: 👉 [Abrir WhatsApp con Asesor de Sucursal Posadas](${waLinkPosadas})
-  - Si es de Resistencia: 👉 [Abrir WhatsApp con Asesor de Sucursal Resistencia](${waLinkResistencia})
+- ADEMÁS, incluye al final de tu mensaje el enlace directo clickeable en Markdown correspondiente a su sucursal:
+  - Si es de Posadas / Misiones: 👉 [Abrir WhatsApp con Asesor de Sucursal Posadas (Misiones)](${waLinkPosadas})
+  - Si es de Resistencia / Chaco: 👉 [Abrir WhatsApp con Asesor de Sucursal Resistencia (Chaco)](${waLinkResistencia})
   - Si es de otra ciudad o no especificó: 👉 [Abrir WhatsApp con Asesor Comercial](${waLinkGeneral})`;
 
     const leadRuleInstruction = leadAlreadyCaptured
