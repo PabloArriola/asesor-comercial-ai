@@ -148,7 +148,7 @@ Analiza este documento completo ("${filename}") y extrae toda la información re
   // API Route for chat with Gemini Function Calling
   app.post("/api/chat", async (req, res) => {
     try {
-      const { history, message, systemPrompt, knowledgeBase, tenantId, webhookUrl, whatsappConfig } = req.body;
+      const { history, message, image, systemPrompt, knowledgeBase, tenantId, webhookUrl, whatsappConfig } = req.body;
       
       const rawSystemInstruction = systemPrompt || "Eres un asesor comercial náutico experto, amable y profesional.";
       const baseKnowledge = knowledgeBase 
@@ -216,7 +216,8 @@ PAUTAS DE CONVERSACIÓN:
       // Fallback instruction for backwards compatibility
       const legacyXmlInstruction = `\n\nSi por alguna razón la herramienta no se ejecutara pero el usuario proporcionó sus datos, adjunta al final <LEAD>{"name":"...","phone":"...","email":"...","ubicacion":"...","tiene_usado":"...","interesa_lanchaplan":"..."}</LEAD>.`;
       
-      const finalSystemInstruction = rawSystemInstruction + baseKnowledge + leadRuleInstruction + whatsappProtocolInstruction + legacyXmlInstruction;
+      const multimodalInstruction = `\n\nCAPACIDAD VISUAL (IMÁGENES Y FOTOS ADJUNTAS):\nSi el cliente adjunta una imagen o foto (por ejemplo, de una embarcación, motor o vehículo usado que quiere entregar en parte de pago, una captura de un modelo que busca, un repuesto o documentación), analízala en detalle y responde de forma cálida y comercialmente orientada.`;
+      const finalSystemInstruction = rawSystemInstruction + baseKnowledge + leadRuleInstruction + whatsappProtocolInstruction + multimodalInstruction + legacyXmlInstruction;
 
       const ai = getAi();
 
@@ -235,7 +236,12 @@ PAUTAS DE CONVERSACIÓN:
 
       contents.push({
         role: 'user',
-        parts: [{ text: message || '' }]
+        parts: [
+          ...(image && typeof image.base64 === 'string' && image.base64.length > 0 && typeof image.mimeType === 'string'
+            ? [{ inlineData: { data: image.base64, mimeType: image.mimeType } }]
+            : []),
+          { text: (message && message.trim()) ? message : (image ? 'El cliente adjuntó esta imagen para su consulta. Analízala y ayúdalo como asesor comercial.' : '') }
+        ]
       });
 
       let response: any = null;

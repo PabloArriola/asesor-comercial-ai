@@ -1,6 +1,13 @@
+export type ChatImageAttachment = {
+  base64: string;
+  mimeType: string;
+  dataUrl?: string;
+};
+
 export type ChatMessage = {
   role: 'user' | 'model';
   content: string;
+  image?: string; // Data URL para renderizar en la burbuja de chat
 };
 
 export type CapturedLeadData = {
@@ -38,11 +45,21 @@ export async function sendMessage(
   knowledgeBase?: string,
   tenantId?: string | null,
   webhookUrl?: string | null,
-  whatsappConfig?: WhatsAppConfigPayload
+  whatsappConfig?: WhatsAppConfigPayload,
+  image?: ChatImageAttachment | null
 ): Promise<SendMessageResult> {
+  // Enviar historial liviano (sin blobs base64 repetidos) para no exceder límites de payload
+  const sanitizedHistory = history.map(m => ({
+    role: m.role,
+    content: m.image
+      ? `${m.content ? m.content + ' ' : ''}[El usuario adjuntó una imagen]`
+      : m.content
+  }));
+
   const payload = JSON.stringify({
-    history,
+    history: sanitizedHistory,
     message,
+    image: image ? { base64: image.base64, mimeType: image.mimeType } : undefined,
     systemPrompt,
     knowledgeBase,
     tenantId,

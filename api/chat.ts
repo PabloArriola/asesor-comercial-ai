@@ -88,7 +88,7 @@ export default async function handler(req: any, res: any) {
   }
 
   try {
-    const { history, message, systemPrompt, knowledgeBase, tenantId, webhookUrl, whatsappConfig } = req.body || {};
+    const { history, message, image, systemPrompt, knowledgeBase, tenantId, webhookUrl, whatsappConfig } = req.body || {};
 
     const rawSystemInstruction = systemPrompt || "Eres un asesor comercial náutico experto, amable y profesional.";
     const baseKnowledge = knowledgeBase 
@@ -153,8 +153,13 @@ PAUTAS DE CONVERSACIÓN:
 - Una vez que tengas los datos de contacto (nombre y teléfono) y hayas consultado su ubicación (Resistencia o Posadas), si tiene usado y su interés en Lancha Plan, DEBES llamar inmediatamente a la función \`enviar_lead_n8n\` UNA SOLA VEZ.`;
 
     const legacyXmlInstruction = `\n\nSi por alguna razón la herramienta no se ejecutara pero el usuario proporcionó sus datos, adjunta al final <LEAD>{"name":"...","phone":"...","email":"...","ubicacion":"...","tiene_usado":"...","interesa_lanchaplan":"..."}</LEAD>.`;
+
+    const multimodalInstruction = `\n\nCAPACIDAD VISUAL (IMÁGENES Y FOTOS ADJUNTAS):
+Si el cliente adjunta una imagen o foto (por ejemplo, de una embarcación, motor o vehículo usado que quiere entregar en parte de pago, una captura de un modelo que busca, un repuesto o documentación), analízala en detalle:
+- Identifica lo que se ve en la imagen (tipo de embarcación, marca/modelo aproximado si es reconocible, motor, estado general aparente, etc.).
+- Responde de forma cálida, útil y comercialmente orientada. Si es un usado para entregar en parte de pago, valora la foto y consulta año, motorización, estado de papeles/matrícula y sucursal (Posadas o Resistencia) para que un asesor pueda tasarlo.`;
     
-    const finalSystemInstruction = rawSystemInstruction + baseKnowledge + leadRuleInstruction + whatsappProtocolInstruction + legacyXmlInstruction;
+    const finalSystemInstruction = rawSystemInstruction + baseKnowledge + leadRuleInstruction + whatsappProtocolInstruction + multimodalInstruction + legacyXmlInstruction;
 
     const ai = getAi();
 
@@ -171,9 +176,24 @@ PAUTAS DE CONVERSACIÓN:
       }
     }
 
+    const userParts: Array<any> = [];
+    if (image && typeof image.base64 === 'string' && image.base64.length > 0 && typeof image.mimeType === 'string') {
+      userParts.push({
+        inlineData: {
+          data: image.base64,
+          mimeType: image.mimeType
+        }
+      });
+    }
+    userParts.push({
+      text: (message && message.trim())
+        ? message
+        : (userParts.length > 0 ? 'El cliente adjuntó esta imagen para su consulta. Analízala y ayúdalo como asesor comercial.' : '')
+    });
+
     contents.push({
       role: 'user',
-      parts: [{ text: message || '' }]
+      parts: userParts
     });
 
     let response: any = null;
