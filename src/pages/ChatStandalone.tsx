@@ -400,21 +400,23 @@ export default function ChatStandalone() {
             )}
           </AnimatePresence>
 
-          {waLink && messages.length > 2 && (
-            <div className="flex justify-center my-3">
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold shadow-md hover:shadow-emerald-950/40 transition-all transform hover:-translate-y-0.5 border border-emerald-400/30"
-              >
-                <Phone className="w-4 h-4" />
-                <span>Continuar atención por WhatsApp 📲</span>
-              </a>
-            </div>
-          )}
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Acceso discreto a WhatsApp (fuera del flujo de mensajes) */}
+        {waLink && messages.length > 2 && (
+          <div className="px-3 py-1.5 bg-[#08101d] border-t border-white/5 flex justify-center shrink-0">
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-emerald-400/85 hover:text-emerald-300 bg-emerald-500/5 hover:bg-emerald-500/15 border border-emerald-500/20 hover:border-emerald-400/35 transition-all"
+            >
+              <Phone className="w-3 h-3 opacity-80" />
+              <span>Continuar atención por WhatsApp</span>
+            </a>
+          </div>
+        )}
 
         {/* Input Bar Náutica con Galería y Cámara */}
         <div className="p-3 bg-[#091322] border-t border-white/10 shrink-0">
@@ -637,21 +639,22 @@ export default function ChatStandalone() {
             </motion.div>
           )}
         </AnimatePresence>
-        {waLink && messages.length > 2 && (
-            <div className="flex justify-center my-3">
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#25D366] hover:bg-[#20ba5a] text-white rounded-xl text-xs font-semibold shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5"
-              >
-                <Phone className="w-4 h-4" />
-                <span>Continuar atención por WhatsApp 📲</span>
-              </a>
-            </div>
-          )}
           <div ref={messagesEndRef} />
       </div>
+
+      {waLink && messages.length > 2 && (
+        <div className="px-3 py-1.5 bg-slate-50/90 border-t border-slate-100 flex justify-center shrink-0">
+          <a
+            href={waLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium text-emerald-700/85 hover:text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100/80 border border-emerald-200/80 transition-all"
+          >
+            <Phone className="w-3 h-3 opacity-80" />
+            <span>Continuar atención por WhatsApp</span>
+          </a>
+        </div>
+      )}
 
       <div className="p-3 bg-white border-t border-slate-100 shrink-0">
         <input
